@@ -1,279 +1,6 @@
 import streamlit as st
-import pandas as pd
 import re
-
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
-
-
-# -----------------------------
-# 1. Dataset
-# -----------------------------
-data = [
-    # Individual
-    ("Surbhi Makeup Artist", "Individual"),
-    ("Priya Mehendi Artist", "Individual"),
-    ("Riya Bridal Makeup Artist", "Individual"),
-    ("Anjali Hair Stylist", "Individual"),
-    ("Neha Nail Artist", "Individual"),
-    ("Kavya Freelance Makeup Artist", "Individual"),
-    ("Pooja Beauty Consultant", "Individual"),
-    ("Freelance Hair Stylist", "Individual"),
-    ("Independent Makeup Artist", "Individual"),
-    ("Dr Anil Kumar", "Individual"),
-    ("Dr Priya Sharma", "Individual"),
-    ("Dr Ramesh Cardiologist", "Individual"),
-    ("Dr Sneha Dentist", "Individual"),
-    ("Raju Plumber", "Individual"),
-    ("Suresh Electrician", "Individual"),
-    ("Amit Carpenter", "Individual"),
-    ("Ravi AC Technician", "Individual"),
-    ("Manoj Painter", "Individual"),
-    ("Advocate Ramesh Rao", "Individual"),
-    ("Lawyer Priya Nair", "Individual"),
-    ("Advocate Arjun Mehta", "Individual"),
-    ("Sanjay Legal Consultant", "Individual"),
-
-    # Institution
-    ("Hebbal Beauty Parlour", "Institution"),
-    ("Lakme Salon", "Institution"),
-    ("Glow Beauty Studio", "Institution"),
-    ("Urban Beauty Lounge", "Institution"),
-    ("Blush Bridal Studio", "Institution"),
-    ("Radiance Skin and Hair Clinic", "Institution"),
-    ("Elite Beauty Academy", "Institution"),
-    ("Apollo Clinic", "Institution"),
-    ("Manipal Hospital", "Institution"),
-    ("Fortis Healthcare", "Institution"),
-    ("Narayana Health", "Institution"),
-    ("City Dental Clinic", "Institution"),
-    ("Care Diagnostics", "Institution"),
-    ("Urban Company", "Institution"),
-    ("Quick Fix Services", "Institution"),
-    ("Home Care Solutions", "Institution"),
-    ("Reliable Plumbing Services", "Institution"),
-    ("City Electric Works", "Institution"),
-    ("Rao Legal Associates", "Institution"),
-    ("Sharma and Partners", "Institution"),
-    ("Justice Law Firm", "Institution"),
-    ("Legal Aid Centre", "Institution"),
-    ("Lex Group", "Institution"),
-    ("Tata Consultancy Services", "Institution"),
-    ("Reliance Industries", "Institution"),
-    ("Infosys Limited", "Institution"),
-    ("Aditya Birla Group", "Institution"),
-    ("Mahindra Group", "Institution"),
-    ("ABC Groups", "Institution"),
-]
-
-df = pd.DataFrame(data, columns=["business_name", "label"])
-
-
-# -----------------------------
-# 2. Text Cleaning
-# -----------------------------
-def clean_text(text):
-    text = str(text).lower()
-    text = re.sub(r"[^a-zA-Z0-9\s]", " ", text)
-    text = re.sub(r"\s+", " ", text).strip()
-    return text
-
-
-df["clean_name"] = df["business_name"].apply(clean_text)
-
-
-# -----------------------------
-# 3. Rule-Based Feature Logic
-# -----------------------------
-individual_keywords = [
-    "artist",
-    "makeup artist",
-    "mehendi artist",
-    "stylist",
-    "designer",
-    "freelance",
-    "freelancer",
-    "independent",
-    "consultant",
-    "doctor",
-    "dr",
-    "advocate",
-    "lawyer",
-    "plumber",
-    "electrician",
-    "carpenter",
-    "technician",
-    "painter",
-    "advisor",
-    "specialist",
-    "physiotherapist",
-    "dentist",
-    "dermatologist",
-    "cardiologist",
-    "gynecologist",
-    "pediatrician"
-]
-
-institution_keywords = [
-    "salon",
-    "parlour",
-    "studio",
-    "academy",
-    "clinic",
-    "hospital",
-    "diagnostics",
-    "centre",
-    "center",
-    "services",
-    "solutions",
-    "company",
-    "group",
-    "groups",
-    "associates",
-    "partners",
-    "firm",
-    "llp",
-    "limited",
-    "ltd",
-    "pvt",
-    "private limited",
-    "enterprise",
-    "enterprises",
-    "trust",
-    "foundation",
-    "association",
-    "consultancy",
-    "works",
-    "maintenance",
-    "care",
-    "lounge",
-    "industries",
-    "bank",
-    "school",
-    "college",
-    "university",
-    "corporation",
-    "agency"
-]
-
-
-def rule_based_prediction(name):
-    name = clean_text(name)
-
-    for word in institution_keywords:
-        if word in name:
-            return "Institution", f"Detected institution indicator: '{word}'"
-
-    for word in individual_keywords:
-        if word in name:
-            return "Individual", f"Detected individual indicator: '{word}'"
-
-    return None, "No strong keyword indicator found. Machine learning model was used."
-
-
-# -----------------------------
-# 4. Model Training
-# -----------------------------
-X = df["clean_name"]
-y = df["label"]
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.25,
-    random_state=42,
-    stratify=y
-)
-
-model = Pipeline([
-    ("tfidf", TfidfVectorizer(ngram_range=(1, 3), max_features=1000)),
-    ("classifier", LogisticRegression(max_iter=1000))
-])
-
-model.fit(X_train, y_train)
-
-y_pred = model.predict(X_test)
-
-accuracy = accuracy_score(y_test, y_pred)
-precision = precision_score(y_test, y_pred, pos_label="Institution")
-recall = recall_score(y_test, y_pred, pos_label="Institution")
-f1 = f1_score(y_test, y_pred, pos_label="Institution")
-
-
-import streamlit as st
-import pandas as pd
-import re
-
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-
-
-# -----------------------------
-# Dataset
-# -----------------------------
-data = [
-    # Individual
-    ("Surbhi Makeup Artist", "Individual"),
-    ("Priya Mehendi Artist", "Individual"),
-    ("Riya Bridal Makeup Artist", "Individual"),
-    ("Anjali Hair Stylist", "Individual"),
-    ("Neha Nail Artist", "Individual"),
-    ("Kavya Freelance Makeup Artist", "Individual"),
-    ("Pooja Beauty Consultant", "Individual"),
-    ("Freelance Hair Stylist", "Individual"),
-    ("Independent Makeup Artist", "Individual"),
-    ("Dr Anil Kumar", "Individual"),
-    ("Dr Priya Sharma", "Individual"),
-    ("Dr Ramesh Cardiologist", "Individual"),
-    ("Dr Sneha Dentist", "Individual"),
-    ("Raju Plumber", "Individual"),
-    ("Suresh Electrician", "Individual"),
-    ("Amit Carpenter", "Individual"),
-    ("Ravi AC Technician", "Individual"),
-    ("Manoj Painter", "Individual"),
-    ("Advocate Ramesh Rao", "Individual"),
-    ("Lawyer Priya Nair", "Individual"),
-    ("Advocate Arjun Mehta", "Individual"),
-    ("Sanjay Legal Consultant", "Individual"),
-
-    # Institution
-    ("Hebbal Beauty Parlour", "Institution"),
-    ("Lakme Salon", "Institution"),
-    ("Glow Beauty Studio", "Institution"),
-    ("Urban Beauty Lounge", "Institution"),
-    ("Blush Bridal Studio", "Institution"),
-    ("Radiance Skin and Hair Clinic", "Institution"),
-    ("Elite Beauty Academy", "Institution"),
-    ("Apollo Clinic", "Institution"),
-    ("Manipal Hospital", "Institution"),
-    ("Fortis Healthcare", "Institution"),
-    ("Narayana Health", "Institution"),
-    ("City Dental Clinic", "Institution"),
-    ("Care Diagnostics", "Institution"),
-    ("Urban Company", "Institution"),
-    ("Quick Fix Services", "Institution"),
-    ("Home Care Solutions", "Institution"),
-    ("Reliable Plumbing Services", "Institution"),
-    ("City Electric Works", "Institution"),
-    ("Rao Legal Associates", "Institution"),
-    ("Sharma and Partners", "Institution"),
-    ("Justice Law Firm", "Institution"),
-    ("Legal Aid Centre", "Institution"),
-    ("Lex Group", "Institution"),
-    ("Tata Consultancy Services", "Institution"),
-    ("Reliance Industries", "Institution"),
-    ("Infosys Limited", "Institution"),
-    ("Aditya Birla Group", "Institution"),
-    ("Mahindra Group", "Institution"),
-    ("ABC Groups", "Institution"),
-]
-
-df = pd.DataFrame(data, columns=["business_name", "label"])
+from google import genai
 
 
 # -----------------------------
@@ -286,69 +13,148 @@ def clean_text(text):
     return text
 
 
-df["clean_name"] = df["business_name"].apply(clean_text)
+# -----------------------------
+# Rule-Based Fallback
+# Used only if Gemini fails
+# -----------------------------
+def rule_based_fallback(business_name):
+    name = clean_text(business_name)
+
+    institution_terms = [
+        "academy", "institute", "clinic", "hospital", "salon", "studio",
+        "agency", "firm", "group", "club", "centre", "center", "school",
+        "tutorials", "classes", "company", "services", "solutions",
+        "associates", "partners", "llp", "limited", "ltd", "pvt"
+    ]
+
+    individual_terms = [
+        "artist", "teacher", "trainer", "coach", "instructor", "reader",
+        "astrologer", "consultant", "doctor", "dr", "lawyer", "advocate",
+        "chef", "tutor", "photographer", "therapist", "freelancer",
+        "dancer", "singer", "plumber", "electrician", "carpenter",
+        "technician", "makeup", "mehendi", "nutritionist"
+    ]
+
+    for term in institution_terms:
+        if term in name:
+            return "Institution"
+
+    for term in individual_terms:
+        if term in name:
+            return "Individual"
+
+    return "Unknown"
 
 
 # -----------------------------
-# Rule-Based Logic
+# Gemini LLM Classification
 # -----------------------------
-individual_keywords = [
-    "artist", "makeup artist", "mehendi artist", "stylist", "designer",
-    "freelance", "freelancer", "independent", "consultant", "doctor", "dr",
-    "advocate", "lawyer", "plumber", "electrician", "carpenter", "technician",
-    "painter", "advisor", "specialist", "physiotherapist", "dentist",
-    "dermatologist", "cardiologist", "gynecologist", "pediatrician"
-]
+def llm_prediction(business_name):
+    try:
+        api_key = st.secrets["GEMINI_API_KEY"]
+        client = genai.Client(api_key=api_key)
 
-institution_keywords = [
-    "salon", "parlour", "studio", "academy", "clinic", "hospital",
-    "diagnostics", "centre", "center", "services", "solutions",
-    "company", "group", "groups", "associates", "partners", "firm",
-    "llp", "limited", "ltd", "pvt", "private limited", "enterprise",
-    "enterprises", "trust", "foundation", "association", "consultancy",
-    "works", "maintenance", "care", "lounge", "industries", "bank",
-    "school", "college", "university", "corporation", "agency"
-]
+        prompt = f"""
+You are an expert business listing classifier for Indian local business names.
 
+Classify the given business name as exactly one of:
+Individual
+Institution
 
-def rule_based_prediction(name):
-    name = clean_text(name)
+Definitions:
 
-    for word in institution_keywords:
-        if word in name:
-            return "Institution", f"Detected institution indicator: '{word}'"
+Individual:
+A listing that represents a single person, independent professional, freelancer,
+or person-led service. This includes a person offering a skill, talent, service,
+teaching, consultation, performance, training, repair, wellness, beauty, legal,
+medical, spiritual, creative, or home service.
 
-    for word in individual_keywords:
-        if word in name:
-            return "Individual", f"Detected individual indicator: '{word}'"
+Institution:
+A listing that represents an organization, company, brand, shop, academy,
+institute, clinic, hospital, salon, studio, agency, firm, group, club, centre,
+center, school, tutorials business, service center, chain, corporate entity,
+or establishment.
 
-    return None, "No strong keyword found. Machine learning model was used."
+Reasoning rules:
+- If the business name sounds like a person or individual professional offering a service, classify as Individual.
+- If the name is a person's name followed by a profession, classify as Individual.
+- If the final role describes a person/profession such as dancer, teacher, trainer, coach, instructor, reader, artist, consultant, doctor, lawyer, chef, tutor, photographer, therapist, or freelancer, classify as Individual.
+- If the name suggests a place, organization, academy, club, institute, tutorials, clinic, studio, company, firm, group, center, or established business entity, classify as Institution.
+- Do not classify an individual service provider as Institution only because they provide a service.
+- Do not classify an organization as Individual only because it contains a person's name.
+- Classify by intent and meaning, not just by keywords.
+
+Examples:
+
+Riya Dancer -> Individual
+Bright Dance Teacher -> Individual
+Rahul Stock Market Trainer -> Individual
+Pranay Tarot Reader -> Individual
+Rajat Astrologer -> Individual
+Aakash Career Consultant -> Individual
+Sneha Makeup Artist -> Individual
+Karan Personal Tutor -> Individual
+Meera Yoga Instructor -> Individual
+Arjun Legal Consultant -> Individual
+Priya Fitness Coach -> Individual
+
+Riya Dance Academy -> Institution
+Bright Future Tutorials -> Institution
+Karan Tutorials -> Institution
+Riya Diving Club -> Institution
+Apollo Clinic -> Institution
+Urban Company -> Institution
+Glow Yoga Institute -> Institution
+Pranay Tarot Academy -> Institution
+Riya Wellness Studio -> Institution
+Elite Dance Studio -> Institution
+
+Business Name:
+"{business_name}"
+
+Return only one word:
+Individual
+or
+Institution
+"""
+
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt
+        )
+
+        result = response.text.strip().lower()
+
+        if "individual" in result:
+            return "Individual", "Gemini"
+        elif "institution" in result:
+            return "Institution", "Gemini"
+        else:
+            return "Unknown", "Gemini"
+
+    except Exception:
+        return "LLM Failed", "Fallback"
 
 
 # -----------------------------
-# Model Training
+# Final Prediction
 # -----------------------------
-X = df["clean_name"]
-y = df["label"]
+def final_prediction(business_name):
+    llm_result, source = llm_prediction(business_name)
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.25,
-    random_state=42,
-    stratify=y
-)
+    if llm_result in ["Individual", "Institution"]:
+        return llm_result, False
 
-model = Pipeline([
-    ("tfidf", TfidfVectorizer(ngram_range=(1, 3), max_features=1000)),
-    ("classifier", LogisticRegression(max_iter=1000))
-])
+    fallback_result = rule_based_fallback(business_name)
 
-model.fit(X_train, y_train)
+    if fallback_result in ["Individual", "Institution"]:
+        return fallback_result, True
+
+    return "Unknown", True
 
 
 # -----------------------------
-# 5. Streamlit UI
+# Streamlit UI
 # -----------------------------
 st.set_page_config(
     page_title="Individual vs Institution Classifier",
@@ -384,14 +190,6 @@ st.markdown("""
     color: #5f7892;
 }
 
-.prediction-label {
-    text-align: center;
-    font-size: 34px;
-    font-weight: 800;
-    margin-bottom: 14px;
-    color: #2D4F73;
-}
-
 div.stButton > button {
     background-color: #CFE8FF;
     color: #24476B;
@@ -409,24 +207,21 @@ div.stButton > button:hover {
 </style>
 """, unsafe_allow_html=True)
 
-
 st.markdown("""
 <div class="hero">
-    <div class="hero-title">🏢 Individual vs Institution Classifier</div>
+    <div class="hero-title">Individual vs Institution Classifier</div>
     <div class="hero-subtitle">
-        AI-powered business name classification
+        AI-powered semantic business name classification
     </div>
 </div>
 """, unsafe_allow_html=True)
 
-
 business_name = st.text_input(
     "",
-    placeholder="🔍 Enter a business name..."
+    placeholder="Enter a business name..."
 )
 
 predict_button = st.button("Classify Business", width="stretch")
-
 
 if predict_button:
 
@@ -434,13 +229,11 @@ if predict_button:
         st.warning("Please enter a business name.")
 
     else:
-        rule_prediction, reason = rule_based_prediction(business_name)
-        clean_input = clean_text(business_name)
-
-        if rule_prediction:
-            prediction = rule_prediction
-        else:
-            prediction = model.predict([clean_input])[0]
+        prediction, used_fallback = final_prediction(business_name)
+        if used_fallback:
+            st.warning(
+        "AI classification service is temporarily unavailable due to API quota limits or high usage. A backup classification method was used to generate this result."
+    )
 
         st.markdown("<br>", unsafe_allow_html=True)
 
@@ -458,11 +251,9 @@ if predict_button:
                 unsafe_allow_html=True
             )
 
-            st.success(
-                "This business appears to be operated by an individual professional."
-            )
+            st.success("This business appears to be operated by an individual professional.")
 
-        else:
+        elif prediction == "Institution":
             st.markdown(
                 """
                 <div style='text-align:center;
@@ -476,6 +267,9 @@ if predict_button:
                 unsafe_allow_html=True
             )
 
-            st.success(
-                "This business appears to be operated as an institution or organization."
-            )
+            st.success("This business appears to be operated as an institution or organization.")
+
+        else:
+            st.warning("Unable to classify this business name clearly.")
+
+        #st.caption(f"Prediction source: {source}")
